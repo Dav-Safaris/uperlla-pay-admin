@@ -1,0 +1,324 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Brand board palette, used 70% navy, 20% teal, 10% mint. */
+@theme {
+  --color-navy-50: #eef2f8;
+  --color-navy-100: #d6deec;
+  --color-navy-200: #aebdd8;
+  --color-navy-300: #7f95bb;
+  --color-navy-400: #536d97;
+  --color-navy-500: #384f76;
+  --color-navy-600: #283d5f;
+  --color-navy-700: #1d2f4d;
+  --color-navy-800: #162641;
+  --color-navy-900: #101f38;
+  --color-navy-950: #0a1426;
+
+  --color-teal-50: #f0fdfa;
+  --color-teal-100: #ccfbf1;
+  --color-teal-200: #99f6e4;
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-teal-900: #134e4a;
+
+  --color-mint: #2dd4bf;
+  --color-soft-white: #f8fafc;
+}
+
+@theme inline {
+  --font-heading: "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: var(--color-navy-900);
+  --card: #ffffff;
+  --card-foreground: var(--color-navy-900);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-navy-900);
+  --primary: var(--color-navy-900);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-teal-600);
+  --secondary-foreground: #ffffff;
+  --highlight: var(--color-mint);
+  --highlight-foreground: var(--color-navy-900);
+  --muted: var(--color-soft-white);
+  --muted-foreground: #5b6b82;
+  /* Shadcn uses accent for hover and selected states, so it stays subtle. */
+  --accent: var(--color-teal-50);
+  --accent-foreground: var(--color-navy-900);
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: var(--color-teal-400);
+  --chart-1: var(--color-navy-900);
+  --chart-2: var(--color-teal-600);
+  --chart-3: var(--color-teal-400);
+  --chart-4: var(--color-navy-400);
+  --chart-5: var(--color-teal-200);
+  /* The app shell sidebar is navy, as the website footer is. */
+  --sidebar: var(--color-navy-900);
+  --sidebar-foreground: var(--color-navy-100);
+  --sidebar-primary: var(--color-mint);
+  --sidebar-primary-foreground: var(--color-navy-950);
+  --sidebar-accent: rgb(255 255 255 / 8%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: var(--color-teal-400);
+}
+
+.dark {
+  --background: var(--color-navy-950);
+  --foreground: var(--color-soft-white);
+  --card: var(--color-navy-900);
+  --card-foreground: var(--color-soft-white);
+  --popover: var(--color-navy-900);
+  --popover-foreground: var(--color-soft-white);
+  --primary: var(--color-teal-400);
+  --primary-foreground: var(--color-navy-950);
+  --secondary: var(--color-teal-600);
+  --secondary-foreground: #ffffff;
+  --highlight: var(--color-mint);
+  --highlight-foreground: var(--color-navy-950);
+  --muted: var(--color-navy-800);
+  --muted-foreground: var(--color-navy-200);
+  --accent: var(--color-navy-700);
+  --accent-foreground: var(--color-soft-white);
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: var(--color-teal-400);
+  --sidebar: var(--color-navy-950);
+  --sidebar-foreground: var(--color-navy-100);
+  --sidebar-primary: var(--color-mint);
+  --sidebar-primary-foreground: var(--color-navy-950);
+  --sidebar-accent: rgb(255 255 255 / 7%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: var(--color-teal-400);
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-teal-600),
+    var(--color-teal-400)
+  );
+}
+
+@utility text-brand-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-teal-600),
+    var(--color-teal-400)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading font-bold tracking-tight;
+  }
+}
+
+/* Motion. Kept subtle and switched off for reduced motion. */
+@theme {
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-page: fade 0.4s ease-out both;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-bob: bob 0.9s ease-in-out infinite;
+  --animate-wheel: wheel 1.4s linear infinite;
+  --animate-dash: dash 6s linear infinite;
+  --animate-road: road 1.2s linear infinite;
+  --animate-glow: glow 6s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -2px;
+  }
+}
+
+@keyframes wheel {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* 84 is a whole number of both dash patterns used, so the loop is seamless. */
+@keyframes dash {
+  to {
+    stroke-dashoffset: -84;
+  }
+}
+
+@keyframes road {
+  to {
+    stroke-dashoffset: 50;
+  }
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Maps look and feel like Google's: quiet credits, a plain scale and soft info windows. */
+.base-map {
+  background: #e8eaed;
+  font-family: inherit;
+  --marker-scale: 1;
+}
+
+.base-map:fullscreen,
+:fullscreen > .base-map {
+  background: #e8eaed;
+}
+
+.base-map .leaflet-control-attribution {
+  max-width: 70vw;
+  overflow: hidden;
+  border-top-left-radius: 4px;
+  background: rgb(255 255 255 / 0.75);
+  padding: 0 6px;
+  font-size: 10px;
+  color: #5f6368;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.base-map .leaflet-control-attribution a {
+  color: inherit;
+}
+
+/* Sits above the layer switch in the bottom left. */
+.base-map .leaflet-bottom.leaflet-left {
+  bottom: 76px;
+}
+
+.base-map .leaflet-control-scale {
+  margin: 0 0 4px 12px;
+}
+
+.base-map .leaflet-control-scale-line {
+  border-color: #5f6368;
+  background: rgb(255 255 255 / 0.75);
+  font-size: 10px;
+  color: #3c4043;
+}
+
+.base-map .leaflet-tooltip {
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 7px 1px rgb(0 0 0 / 0.3);
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-navy-900);
+}
+
+.base-map .leaflet-popup-content-wrapper {
+  border-radius: 8px;
+  box-shadow: 0 2px 7px 1px rgb(0 0 0 / 0.3);
+}
+
+.base-map .leaflet-popup-tip {
+  box-shadow: none;
+}
