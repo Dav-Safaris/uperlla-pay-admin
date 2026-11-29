@@ -4,13 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/common/page-header";
-import {
-  IconBox,
-  Panel,
-  PanelBody,
-  PanelHeader,
-  Pill,
-} from "@/components/common/panel";
+import { Panel, PanelBody, PanelHeader, Pill } from "@/components/common/panel";
 import { PasswordInput } from "@/components/common/password-input";
 import { CopyField } from "@/components/common/secret-dialog";
 import { Section } from "@/components/common/section";
@@ -78,7 +72,9 @@ export default function SettingsPage() {
       <Section title="Sign-in codes">
         <Panel>
           <div className="flex items-start gap-3 px-4 py-4">
-            <IconBox>{usesApp ? <SmartphoneIcon /> : <MailIcon />}</IconBox>
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-navy-100 text-teal-600 [&_svg]:size-4">
+              {usesApp ? <SmartphoneIcon /> : <MailIcon />}
+            </span>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium text-navy-900">

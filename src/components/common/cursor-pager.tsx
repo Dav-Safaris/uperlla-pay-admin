@@ -15,7 +15,7 @@ export function CursorPager({
 }: CursorPagerProps) {
   if (page === 1 && !hasMore) return null;
   return (
-    <div className="flex items-center justify-between px-4 py-3 text-xs text-muted-foreground">
+    <div className="flex items-center justify-between px-5 py-3 text-xs text-muted-foreground">
       <span>Page {page}</span>
       <div className="flex gap-2">
         <Button
