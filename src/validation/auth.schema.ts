@@ -30,6 +30,27 @@ export const changePasswordSchema = yup.object({
     .required("Type the new password again"),
 });
 
+export const forgotPasswordSchema = yup.object({
+  email: yup
+    .string()
+    .trim()
+    .email("Enter a valid email")
+    .required("Enter your email"),
+});
+
+export const resetPasswordSchema = yup.object({
+  newPassword: yup
+    .string()
+    .min(12, "Use at least 12 characters")
+    .required("Choose a new password"),
+  confirmPassword: yup
+    .string()
+    .oneOf([yup.ref("newPassword")], "The passwords do not match")
+    .required("Type the new password again"),
+});
+
+export type ForgotPasswordValues = yup.InferType<typeof forgotPasswordSchema>;
+export type ResetPasswordValues = yup.InferType<typeof resetPasswordSchema>;
 export type LoginValues = yup.InferType<typeof loginSchema>;
 export type CodeValues = yup.InferType<typeof codeSchema>;
 export type ChangePasswordValues = yup.InferType<typeof changePasswordSchema>;

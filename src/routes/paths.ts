@@ -1,6 +1,8 @@
 export const paths = {
   login: "/login",
   changePassword: "/change-password",
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
   overview: "/",
   payments: "/payments",
   payment: "/payments/:id",

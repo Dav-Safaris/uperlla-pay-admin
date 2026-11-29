@@ -61,6 +61,15 @@ const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Staff"],
     }),
+    forgotPassword: build.mutation<{ sent: boolean }, { email: string }>({
+      query: (body) => ({ url: "/auth/password/forgot", method: "POST", body }),
+    }),
+    resetPassword: build.mutation<
+      { password_changed: boolean },
+      { token: string; new_password: string }
+    >({
+      query: (body) => ({ url: "/auth/password/reset", method: "POST", body }),
+    }),
     logout: build.mutation<{ signed_out: boolean }, void>({
       query: () => ({ url: "/auth/logout", method: "POST" }),
     }),
@@ -72,6 +81,8 @@ export const {
   useVerifyLoginMutation,
   useResendCodeMutation,
   useChangePasswordMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
   useSetupAuthenticatorMutation,
   useConfirmAuthenticatorMutation,
   useDisableAuthenticatorMutation,

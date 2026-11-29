@@ -1,6 +1,11 @@
 import { Form, Formik } from "formik";
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, type Location } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  type Location,
+} from "react-router-dom";
 
 import { AuthPanel } from "@/components/common/auth-panel";
 import { FormikInputField } from "@/components/common/formik-input-field";
@@ -74,6 +79,12 @@ function PasswordStep({
                 type="password"
                 autoComplete="current-password"
               />
+              <Link
+                to={paths.forgotPassword}
+                className="-mt-2 self-end text-sm font-medium text-teal-700 hover:underline"
+              >
+                Forgot password?
+              </Link>
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting && <Spinner />}
                 Continue

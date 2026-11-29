@@ -27,7 +27,16 @@ export const router = createBrowserRouter([
                 path: paths.login,
                 lazy: page(() => import("@/pages/auth/login-page")),
               },
+              {
+                path: paths.forgotPassword,
+                lazy: page(() => import("@/pages/auth/forgot-password-page")),
+              },
             ],
+          },
+          // Open whether or not someone is signed in, since the link may be for another person.
+          {
+            path: paths.resetPassword,
+            lazy: page(() => import("@/pages/auth/reset-password-page")),
           },
           {
             element: <ProtectedRoute />,
