@@ -13,8 +13,8 @@ export const codeSchema = yup.object({
   code: yup
     .string()
     .trim()
-    .matches(/^\d{6}$/, "Enter the 6 digit code from the email")
-    .required("Enter the 6 digit code from the email"),
+    .matches(/^\d{6}$/, "Enter the 6 digit code")
+    .required("Enter the 6 digit code"),
 });
 
 export const changePasswordSchema = yup.object({

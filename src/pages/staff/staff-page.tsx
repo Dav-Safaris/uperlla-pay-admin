@@ -146,6 +146,9 @@ export default function StaffPage() {
                           {roleLabel[user.role]}
                         </Pill>
                         {user.disabled && <Pill tone="red">Disabled</Pill>}
+                        {user.sign_in_method === "authenticator" && (
+                          <Pill>Authenticator</Pill>
+                        )}
                         {!user.disabled && user.must_change_password && (
                           <Pill tone="amber">Invited</Pill>
                         )}

@@ -30,6 +30,12 @@ const authSlice = createSlice({
       state.permissions = action.payload.permissions;
       state.mustChangePassword = action.payload.password_change_required;
     },
+    signInMethodChanged(
+      state,
+      action: PayloadAction<StaffUser["sign_in_method"]>,
+    ) {
+      if (state.staff) state.staff.sign_in_method = action.payload;
+    },
     passwordChanged(state) {
       state.mustChangePassword = false;
     },
@@ -44,6 +50,7 @@ const authSlice = createSlice({
 
 export const {
   sessionStarted,
+  signInMethodChanged,
   passwordChanged,
   passwordChangeRequired,
   sessionEnded,

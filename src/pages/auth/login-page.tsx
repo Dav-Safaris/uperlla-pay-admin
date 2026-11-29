@@ -101,6 +101,7 @@ function CodeStep({
   const dispatch = useAppDispatch();
   const [verify] = useVerifyLoginMutation();
   const [resend, { isLoading: resending }] = useResendCodeMutation();
+  const usesApp = challenge.method === "authenticator";
   const waitSeconds = useSecondsUntil(challenge.resend_available_at);
   const from =
     (location.state as { from?: Location } | null)?.from?.pathname ??
@@ -108,8 +109,12 @@ function CodeStep({
 
   return (
     <AuthPanel
-      title="Check your email"
-      description={`We sent a 6 digit code to ${challenge.email_hint}.`}
+      title={usesApp ? "Enter your app code" : "Check your email"}
+      description={
+        usesApp
+          ? "Open your authenticator app and enter the code for Uperlla Pay."
+          : `We sent a 6 digit code to ${challenge.email_hint}.`
+      }
       footer={
         <button
           type="button"
@@ -149,35 +154,41 @@ function CodeStep({
                 autoComplete="one-time-code"
                 maxLength={6}
                 autoFocus
-                description="It works once and expires in 10 minutes."
+                description={
+                  usesApp
+                    ? "The code changes every 30 seconds."
+                    : "It works once and expires in 10 minutes."
+                }
               />
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting && <Spinner />}
                 Sign in
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full"
-                disabled={waitSeconds > 0 || resending}
-                onClick={async () => {
-                  try {
-                    onChallenge(
-                      await resend({
-                        challenge_id: challenge.challenge_id,
-                      }).unwrap(),
-                    );
-                    toast.success("A new code is on its way.");
-                  } catch (error) {
-                    toast.error(error, "Could not send a new code");
-                  }
-                }}
-              >
-                {resending && <Spinner />}
-                {waitSeconds > 0
-                  ? `Send a new code in ${waitSeconds}s`
-                  : "Send a new code"}
-              </Button>
+              {!usesApp && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  disabled={waitSeconds > 0 || resending}
+                  onClick={async () => {
+                    try {
+                      onChallenge(
+                        await resend({
+                          challenge_id: challenge.challenge_id,
+                        }).unwrap(),
+                      );
+                      toast.success("A new code is on its way.");
+                    } catch (error) {
+                      toast.error(error, "Could not send a new code");
+                    }
+                  }}
+                >
+                  {resending && <Spinner />}
+                  {waitSeconds > 0
+                    ? `Send a new code in ${waitSeconds}s`
+                    : "Send a new code"}
+                </Button>
+              )}
             </FieldGroup>
           </Form>
         )}
@@ -187,11 +198,12 @@ function CodeStep({
 }
 
 /** Counts down to a moment, for the resend button. */
-function useSecondsUntil(iso: string) {
+function useSecondsUntil(iso: string | undefined) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+  if (!iso) return 0;
   return Math.max(0, Math.ceil((Date.parse(iso) - now) / 1000));
 }

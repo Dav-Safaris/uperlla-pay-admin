@@ -174,6 +174,7 @@ export interface StaffUser {
   disabled: boolean;
   last_login_at: string | null;
   created_at: string;
+  sign_in_method: "email" | "authenticator";
 }
 
 export interface NewStaffCredentials {
@@ -184,9 +185,11 @@ export interface NewStaffCredentials {
 /** A sign in that passed the password check and waits for its emailed code. */
 export interface LoginChallenge {
   challenge_id: string;
-  email_hint: string;
+  /** Where the code comes from: an email, or the person's authenticator app. */
+  method: "email" | "authenticator";
+  email_hint?: string;
   expires_at: string;
-  resend_available_at: string;
+  resend_available_at?: string;
 }
 
 export interface Session {

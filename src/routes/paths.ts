@@ -8,6 +8,7 @@ export const paths = {
   merchant: "/merchants/:id",
   staff: "/staff",
   audit: "/audit",
+  settings: "/settings",
 } as const;
 
 export const paymentPath = (id: string) => `${paths.payments}/${id}`;

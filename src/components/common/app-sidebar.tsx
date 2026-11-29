@@ -1,8 +1,8 @@
 import {
-  KeyRoundIcon,
   LogOutIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
+  SettingsIcon,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 
@@ -179,15 +179,15 @@ export function AppSidebar() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <NavLink
-                    to={paths.changePassword}
-                    aria-label="Change password"
+                    to={paths.settings}
+                    aria-label="Settings"
                     onClick={closeOnMobile}
                     className={iconButton}
                   >
-                    <KeyRoundIcon className="size-4" />
+                    <SettingsIcon className="size-4" />
                   </NavLink>
                 </TooltipTrigger>
-                <TooltipContent side="top">Change password</TooltipContent>
+                <TooltipContent side="top">Settings</TooltipContent>
               </Tooltip>
               <button
                 type="button"

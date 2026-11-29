@@ -33,6 +33,34 @@ const authApi = baseApi.injectEndpoints({
     >({
       query: (body) => ({ url: "/auth/password", method: "POST", body }),
     }),
+    setupAuthenticator: build.mutation<
+      { secret: string; otpauth_uri: string },
+      void
+    >({
+      query: () => ({ url: "/auth/authenticator/setup", method: "POST" }),
+    }),
+    confirmAuthenticator: build.mutation<
+      { sign_in_method: string },
+      { code: string }
+    >({
+      query: (body) => ({
+        url: "/auth/authenticator/confirm",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Staff"],
+    }),
+    disableAuthenticator: build.mutation<
+      { sign_in_method: string },
+      { password: string; code: string }
+    >({
+      query: (body) => ({
+        url: "/auth/authenticator/disable",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Staff"],
+    }),
     logout: build.mutation<{ signed_out: boolean }, void>({
       query: () => ({ url: "/auth/logout", method: "POST" }),
     }),
@@ -44,6 +72,9 @@ export const {
   useVerifyLoginMutation,
   useResendCodeMutation,
   useChangePasswordMutation,
+  useSetupAuthenticatorMutation,
+  useConfirmAuthenticatorMutation,
+  useDisableAuthenticatorMutation,
 } = authApi;
 
 /** Ends the session on the server, then clears it here even if the server is unreachable. */
