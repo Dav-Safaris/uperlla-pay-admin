@@ -161,6 +161,10 @@ const payApi = baseApi.injectEndpoints({
       query: (body) => ({ url: "/staff", method: "POST", body }),
       invalidatesTags: ["Staff"],
     }),
+    resetStaffPassword: build.mutation<NewStaffCredentials, string>({
+      query: (id) => ({ url: `/staff/${id}/reset-password`, method: "POST" }),
+      invalidatesTags: ["Staff"],
+    }),
     updateStaff: build.mutation<
       StaffUser,
       { id: string; role?: StaffRole; disabled?: boolean }
@@ -199,5 +203,6 @@ export const {
   useListStaffQuery,
   useCreateStaffMutation,
   useUpdateStaffMutation,
+  useResetStaffPasswordMutation,
   useGetAuditQuery,
 } = payApi;

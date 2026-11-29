@@ -179,8 +179,14 @@ export interface StaffUser {
 export interface NewStaffCredentials {
   staff: StaffUser;
   temporary_password: string;
-  totp_secret: string;
-  totp_uri: string;
+}
+
+/** A sign in that passed the password check and waits for its emailed code. */
+export interface LoginChallenge {
+  challenge_id: string;
+  email_hint: string;
+  expires_at: string;
+  resend_available_at: string;
 }
 
 export interface Session {

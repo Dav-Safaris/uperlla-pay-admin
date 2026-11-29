@@ -1,12 +1,11 @@
 import type { AppDispatch } from "@/store";
 import { baseApi } from "@/store/api/baseApi";
 import { sessionEnded } from "@/store/slices/auth.slice";
-import type { Session } from "@/types/pay.types";
+import type { LoginChallenge, Session } from "@/types/pay.types";
 
 export interface LoginBody {
   email: string;
   password: string;
-  code: string;
 }
 
 export interface ChangePasswordBody {
@@ -16,8 +15,17 @@ export interface ChangePasswordBody {
 
 const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    login: build.mutation<Session, LoginBody>({
+    login: build.mutation<LoginChallenge, LoginBody>({
       query: (body) => ({ url: "/auth/login", method: "POST", body }),
+    }),
+    verifyLogin: build.mutation<
+      Session,
+      { challenge_id: string; code: string }
+    >({
+      query: (body) => ({ url: "/auth/login/verify", method: "POST", body }),
+    }),
+    resendCode: build.mutation<LoginChallenge, { challenge_id: string }>({
+      query: (body) => ({ url: "/auth/login/resend", method: "POST", body }),
     }),
     changePassword: build.mutation<
       { password_changed: boolean },
@@ -31,7 +39,12 @@ const authApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useLoginMutation, useChangePasswordMutation } = authApi;
+export const {
+  useLoginMutation,
+  useVerifyLoginMutation,
+  useResendCodeMutation,
+  useChangePasswordMutation,
+} = authApi;
 
 /** Ends the session on the server, then clears it here even if the server is unreachable. */
 export const signOut = () => async (dispatch: AppDispatch) => {

@@ -7,11 +7,14 @@ export const loginSchema = yup.object({
     .email("Enter a valid email")
     .required("Enter your email"),
   password: yup.string().required("Enter your password"),
+});
+
+export const codeSchema = yup.object({
   code: yup
     .string()
     .trim()
-    .matches(/^\d{6}$/, "Enter the 6 digit code from your authenticator app")
-    .required("Enter the 6 digit code from your authenticator app"),
+    .matches(/^\d{6}$/, "Enter the 6 digit code from the email")
+    .required("Enter the 6 digit code from the email"),
 });
 
 export const changePasswordSchema = yup.object({
@@ -28,4 +31,5 @@ export const changePasswordSchema = yup.object({
 });
 
 export type LoginValues = yup.InferType<typeof loginSchema>;
+export type CodeValues = yup.InferType<typeof codeSchema>;
 export type ChangePasswordValues = yup.InferType<typeof changePasswordSchema>;

@@ -66,6 +66,7 @@ const actions: Record<string, string> = {
   "staff.password_changed": "Changed password",
   "staff.created": "Added a staff member",
   "staff.updated": "Changed a staff member",
+  "staff.password_reset": "Reset a password",
   "payment.rechecked": "Rechecked a payment",
   "payment.note_added": "Added a payment note",
   "webhook_delivery.replayed": "Replayed a webhook",

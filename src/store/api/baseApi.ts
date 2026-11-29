@@ -34,7 +34,7 @@ const baseQuery: BaseQueryFn<
   if (!state.auth.token || !result.error) return result;
   const url = typeof args === "string" ? args : args.url;
   // A 401 with a token means the session ended. A failed sign in is only a typo.
-  if (result.error.status === 401 && url !== "/auth/login") {
+  if (result.error.status === 401 && !url.startsWith("/auth/login")) {
     api.dispatch(sessionEnded());
     api.dispatch(baseApi.util.resetApiState());
     notify.warning("Your session ended. Sign in again.", {

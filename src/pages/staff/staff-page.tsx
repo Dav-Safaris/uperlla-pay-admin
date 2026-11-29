@@ -1,6 +1,5 @@
 import { Form, Formik } from "formik";
 import { PlusIcon } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import * as yup from "yup";
 
@@ -34,6 +33,7 @@ import { useAppSelector } from "@/store/hooks";
 import {
   useCreateStaffMutation,
   useListStaffQuery,
+  useResetStaffPasswordMutation,
   useUpdateStaffMutation,
 } from "@/store/requests/pay.requests";
 import { selectStaff } from "@/store/slices/auth.slice";
@@ -70,10 +70,13 @@ export default function StaffPage() {
   const [createStaff] = useCreateStaffMutation();
   const [updateStaff] = useUpdateStaffMutation();
   const [adding, setAdding] = useState(false);
-  const [credentials, setCredentials] = useState<NewStaffCredentials | null>(
-    null,
-  );
+  const [resetStaffPassword] = useResetStaffPasswordMutation();
+  const [credentials, setCredentials] = useState<{
+    result: NewStaffCredentials;
+    reset: boolean;
+  } | null>(null);
   const [disabling, setDisabling] = useState<StaffUser | null>(null);
+  const [resetting, setResetting] = useState<StaffUser | null>(null);
 
   const update = async (
     user: StaffUser,
@@ -171,6 +174,13 @@ export default function StaffPage() {
                               </DropdownMenuItem>
                             ))}
                           <DropdownMenuSeparator />
+                          {!user.disabled && (
+                            <DropdownMenuItem
+                              onSelect={() => setResetting(user)}
+                            >
+                              Reset password
+                            </DropdownMenuItem>
+                          )}
                           {user.disabled ? (
                             <DropdownMenuItem
                               onSelect={() =>
@@ -209,7 +219,7 @@ export default function StaffPage() {
         open={adding}
         onOpenChange={setAdding}
         title="Add staff"
-        description="They get a temporary password and set up an authenticator app."
+        description="They get a temporary password. Sign-in codes go to their email."
       >
         <Formik<StaffValues>
           initialValues={{ name: "", email: "", role: "support" }}
@@ -222,7 +232,7 @@ export default function StaffPage() {
                 role: values.role as StaffRole,
               }).unwrap();
               setAdding(false);
-              setCredentials(result);
+              setCredentials({ result, reset: false });
             } catch (failure) {
               toast.error(failure, "Could not add this staff member");
             }
@@ -265,37 +275,42 @@ export default function StaffPage() {
       <SecretDialog
         open={Boolean(credentials)}
         onClose={() => setCredentials(null)}
-        title={`${credentials?.staff.name ?? "Staff member"} added`}
-        description="Share these with them in person or over a secure channel. They are shown only once."
+        title={
+          credentials?.reset
+            ? `New password for ${credentials.result.staff.name}`
+            : `${credentials?.result.staff.name ?? "Staff member"} added`
+        }
+        description="Share it with them in person or over a secure channel. It is shown only once, and they choose their own password at sign in."
         secrets={
           credentials
             ? [
                 {
                   label: "Temporary password",
-                  value: credentials.temporary_password,
-                },
-                {
-                  label: "Authenticator secret",
-                  value: credentials.totp_secret,
+                  value: credentials.result.temporary_password,
                 },
               ]
             : []
         }
-      >
-        {credentials && (
-          <div className="flex items-center gap-4 rounded-lg border p-3">
-            <QRCodeSVG
-              value={credentials.totp_uri}
-              size={128}
-              className="shrink-0"
-            />
-            <p className="text-sm text-muted-foreground">
-              They scan this with an authenticator app, sign in with the
-              temporary password and a code, then choose their own password.
-            </p>
-          </div>
-        )}
-      </SecretDialog>
+      />
+
+      <ConfirmDialog
+        open={Boolean(resetting)}
+        onOpenChange={(open) => !open && setResetting(null)}
+        title={`Reset ${resetting?.name}'s password?`}
+        description="They are signed out everywhere and get a temporary password to share with them."
+        confirmLabel="Reset password"
+        destructive={false}
+        onConfirm={async () => {
+          if (!resetting) return;
+          try {
+            const result = await resetStaffPassword(resetting.id).unwrap();
+            setCredentials({ result, reset: true });
+          } catch (failure) {
+            toast.error(failure, "Could not reset the password");
+          }
+          setResetting(null);
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(disabling)}

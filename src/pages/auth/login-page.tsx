@@ -1,4 +1,5 @@
 import { Form, Formik } from "formik";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate, type Location } from "react-router-dom";
 
 import { AuthPanel } from "@/components/common/auth-panel";
@@ -9,40 +10,53 @@ import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/hooks/use-toast";
 import { paths } from "@/routes/paths";
 import { useAppDispatch } from "@/store/hooks";
-import { useLoginMutation } from "@/store/requests/auth.requests";
+import {
+  useLoginMutation,
+  useResendCodeMutation,
+  useVerifyLoginMutation,
+} from "@/store/requests/auth.requests";
 import { sessionStarted } from "@/store/slices/auth.slice";
-import { loginSchema, type LoginValues } from "@/validation/auth.schema";
-
-const initialValues: LoginValues = { email: "", password: "", code: "" };
+import type { LoginChallenge } from "@/types/pay.types";
+import {
+  codeSchema,
+  loginSchema,
+  type CodeValues,
+  type LoginValues,
+} from "@/validation/auth.schema";
 
 export default function LoginPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const toast = useToast();
-  const dispatch = useAppDispatch();
-  const [login] = useLoginMutation();
-  const from =
-    (location.state as { from?: Location } | null)?.from?.pathname ??
-    paths.overview;
+  const [challenge, setChallenge] = useState<LoginChallenge | null>(null);
+  return challenge ? (
+    <CodeStep
+      challenge={challenge}
+      onChallenge={setChallenge}
+      onBack={() => setChallenge(null)}
+    />
+  ) : (
+    <PasswordStep onChallenge={setChallenge} />
+  );
+}
 
-  const handleSubmit = async (values: LoginValues) => {
-    try {
-      const session = await login(loginSchema.cast(values)).unwrap();
-      dispatch(sessionStarted(session));
-      navigate(session.password_change_required ? paths.changePassword : from, {
-        replace: true,
-      });
-    } catch (error) {
-      toast.error(error, "Could not sign in");
-    }
-  };
+function PasswordStep({
+  onChallenge,
+}: {
+  onChallenge: (challenge: LoginChallenge) => void;
+}) {
+  const toast = useToast();
+  const [login] = useLoginMutation();
 
   return (
     <AuthPanel title="Sign in" description="Uperlla Pay staff only.">
-      <Formik
-        initialValues={initialValues}
+      <Formik<LoginValues>
+        initialValues={{ email: "", password: "" }}
         validationSchema={loginSchema}
-        onSubmit={handleSubmit}
+        onSubmit={async (values) => {
+          try {
+            onChallenge(await login(loginSchema.cast(values)).unwrap());
+          } catch (error) {
+            toast.error(error, "Could not sign in");
+          }
+        }}
       >
         {({ isSubmitting }) => (
           <Form noValidate>
@@ -60,17 +74,9 @@ export default function LoginPage() {
                 type="password"
                 autoComplete="current-password"
               />
-              <FormikInputField
-                name="code"
-                label="Authenticator code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                description="The 6 digit code from your authenticator app."
-              />
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting && <Spinner />}
-                Sign in
+                Continue
               </Button>
             </FieldGroup>
           </Form>
@@ -78,4 +84,114 @@ export default function LoginPage() {
       </Formik>
     </AuthPanel>
   );
+}
+
+function CodeStep({
+  challenge,
+  onChallenge,
+  onBack,
+}: {
+  challenge: LoginChallenge;
+  onChallenge: (challenge: LoginChallenge) => void;
+  onBack: () => void;
+}) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const toast = useToast();
+  const dispatch = useAppDispatch();
+  const [verify] = useVerifyLoginMutation();
+  const [resend, { isLoading: resending }] = useResendCodeMutation();
+  const waitSeconds = useSecondsUntil(challenge.resend_available_at);
+  const from =
+    (location.state as { from?: Location } | null)?.from?.pathname ??
+    paths.overview;
+
+  return (
+    <AuthPanel
+      title="Check your email"
+      description={`We sent a 6 digit code to ${challenge.email_hint}.`}
+      footer={
+        <button
+          type="button"
+          onClick={onBack}
+          className="font-medium text-teal-700 hover:underline"
+        >
+          Use a different account
+        </button>
+      }
+    >
+      <Formik<CodeValues>
+        initialValues={{ code: "" }}
+        validationSchema={codeSchema}
+        onSubmit={async (values) => {
+          try {
+            const session = await verify({
+              challenge_id: challenge.challenge_id,
+              code: values.code.trim(),
+            }).unwrap();
+            dispatch(sessionStarted(session));
+            navigate(
+              session.password_change_required ? paths.changePassword : from,
+              { replace: true },
+            );
+          } catch (error) {
+            toast.error(error, "Could not check the code");
+          }
+        }}
+      >
+        {({ isSubmitting }) => (
+          <Form noValidate>
+            <FieldGroup>
+              <FormikInputField
+                name="code"
+                label="Sign-in code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                autoFocus
+                description="It works once and expires in 10 minutes."
+              />
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting && <Spinner />}
+                Sign in
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full"
+                disabled={waitSeconds > 0 || resending}
+                onClick={async () => {
+                  try {
+                    onChallenge(
+                      await resend({
+                        challenge_id: challenge.challenge_id,
+                      }).unwrap(),
+                    );
+                    toast.success("A new code is on its way.");
+                  } catch (error) {
+                    toast.error(error, "Could not send a new code");
+                  }
+                }}
+              >
+                {resending && <Spinner />}
+                {waitSeconds > 0
+                  ? `Send a new code in ${waitSeconds}s`
+                  : "Send a new code"}
+              </Button>
+            </FieldGroup>
+          </Form>
+        )}
+      </Formik>
+    </AuthPanel>
+  );
+}
+
+/** Counts down to a moment, for the resend button. */
+function useSecondsUntil(iso: string) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return Math.max(0, Math.ceil((Date.parse(iso) - now) / 1000));
 }
