@@ -1,23 +1,34 @@
 import { Outlet } from "react-router-dom";
 
+import { BrandWave } from "@/components/brand/brand-wave";
 import { Logo } from "@/components/brand/logo";
 
-/** Sign-in screens: one centred card on a quiet dotted background. */
 export function AuthLayout() {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-soft-white bg-[radial-gradient(var(--color-navy-100)_1px,transparent_1px)] [background-size:20px_20px] p-4">
-      <div className="flex items-end gap-1.5">
-        <Logo />
-        <span className="mb-1 rounded bg-teal-600 px-1.5 py-px text-xs font-semibold text-white">
-          Pay
-        </span>
-      </div>
-      <div className="w-full max-w-sm animate-page rounded-2xl border border-navy-100 bg-white p-6 sm:p-8">
-        <Outlet />
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Staff console. Every sign in is recorded.
-      </p>
+    <div className="grid min-h-svh lg:grid-cols-[1fr_1.1fr]">
+      <aside className="relative hidden overflow-hidden bg-navy-900 text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <div className="flex items-end gap-2">
+          <Logo tone="light" />
+          <span className="pb-0.5 font-heading text-lg font-bold text-mint">
+            Pay
+          </span>
+        </div>
+        <div className="relative max-w-md animate-rise space-y-4 pb-24">
+          <h1 className="text-4xl text-white">
+            Every payment, <span className="text-mint">accounted for.</span>
+          </h1>
+          <p className="text-lg text-navy-100">
+            Support customers and manage merchants on Uperlla Pay.
+          </p>
+        </div>
+        <BrandWave />
+      </aside>
+      <main className="flex flex-col items-center justify-center gap-6 p-4 sm:p-6">
+        <Logo className="self-start sm:self-center lg:hidden" />
+        <div className="w-full max-w-sm animate-page">
+          <Outlet />
+        </div>
+      </main>
     </div>
   );
 }

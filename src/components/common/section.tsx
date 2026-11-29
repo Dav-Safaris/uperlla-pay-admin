@@ -2,15 +2,13 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** A labelled part of a page, with an optional one line description. */
+/** A labelled group of panels, so long pages read in clear parts. */
 export function Section({
   title,
-  description,
   children,
   className,
 }: {
   title: string;
-  description?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -18,18 +16,11 @@ export function Section({
     <section
       aria-label={title}
       className={cn(
-        "flex min-w-0 flex-col gap-2.5 [&>section]:flex-1",
+        "flex min-w-0 flex-col gap-2 [&>section]:flex-1",
         className,
       )}
     >
-      <div className="flex items-baseline gap-2">
-        <h2 className="font-sans text-[13px] font-semibold tracking-normal text-navy-900">
-          {title}
-        </h2>
-        {description && (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        )}
-      </div>
+      <h2 className="text-sm font-medium text-navy-900">{title}</h2>
       {children}
     </section>
   );
